@@ -14,3 +14,5 @@
 
 .grade-card .grade-art{display:block;width:140px;height:88px;max-width:100%;object-fit:contain}.grade-card{gap:5px;min-height:180px}
 @media(max-width:850px){.grade-card{min-height:156px}.grade-card .grade-art{width:112px;height:70px}}
+
+.type-art img{display:block;width:96%;height:96%;object-fit:contain}

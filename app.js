@@ -2,15 +2,9 @@ const $=id=>document.getElementById(id);
 const cn=['一','二','三','四','五','六'];
 const themes=['生活能力・珍惜生命','情緒管理・環保節約','施者有福・築夢踏實','關懷弱勢・心動與行動','多元生活・尊重自然','尊重多元族群・生離死別'];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const svg=(body,box='0 0 100 56')=>'<svg viewBox="'+box+'" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+body+'</svg>';
 $('gradeCards').innerHTML=cn.map((n,i)=>'<a class="grade-card c'+(i+1)+'" href="#grade/'+(i+1)+'"><strong>'+n+'年級</strong><small>'+themes[i]+'</small>'+ '<img class="grade-art" src="assets/grades/grade-'+(i+1)+'.svg?v=cutouts1" alt="" width="140" height="88">' +'</a>').join('');
-const arts=[
- '<rect x="15" y="8" width="100" height="60" rx="3" fill="#f6e4be"/><path d="M30 37L63 15L96 37V64H30Z" fill="#d99669"/><path d="M22 38L63 9L104 38Z" fill="#b96655"/><rect x="56" y="43" width="15" height="21" fill="#f6e4be"/>',
- '<rect x="20" y="5" width="90" height="65" rx="3" fill="#fff9e8"/><path d="M29 20H100M29 29H100M29 38H100M29 47H100M29 56H85" stroke="#b0c8d1" stroke-width="2"/><path d="M34 15Q43 6 50 16T66 15" fill="none" stroke="#397d89" stroke-width="3"/>',
- '<path d="M16 47L44 19L55 40L77 10L85 36L113 19L94 50L64 60Z" fill="#d58c9c"/><path d="M44 19L64 60L55 40M77 10L64 60L85 36" fill="#eeb6a4" stroke="#b77783" stroke-width="1.5"/>',
- '<rect x="15" y="8" width="100" height="60" rx="3" fill="#f9efd3"/><path d="M16 44Q40 21 63 43Q86 22 114 38V67H16Z" fill="#8ab587"/><circle cx="92" cy="20" r="8" fill="#edbd58"/><path d="M25 59Q55 42 104 62" fill="none" stroke="#d59c68" stroke-width="5"/>'
-];
-$('galleryTypes').innerHTML=['閱讀小書','閱讀學習單','手作作品','走讀紀錄'].map((n,i)=>'<article class="type-card"><div class="type-art c'+(i+1)+'">'+svg(arts[i],'0 0 130 76')+'</div><strong>'+n+'</strong></article>').join('');
+const galleryArt=['reading-book','worksheet','handcraft','field-trip'];
+$('galleryTypes').innerHTML=['閱讀小書','閱讀學習單','手作作品','走讀紀錄'].map((n,i)=>'<article class="type-card"><div class="type-art c'+(i+1)+'"><img src="assets/gallery/'+galleryArt[i]+'.svg?v=cutouts2" alt="" width="220" height="100"></div><strong>'+n+'</strong></article>').join('');
 function teacher(view='home',book=''){
  const url=window.READING_CONFIG?.teacherUrl;
  if(!url||!/^https:\/\/script\.google\.com\//.test(url)){ $('noticeText').textContent='教師專區正在設定中，請稍後再試。';$('notice').showModal();return}
