@@ -3,7 +3,7 @@ const cn=['一','二','三','四','五','六'];
 const themes=['生活能力・珍惜生命','情緒管理・環保節約','施者有福・築夢踏實','關懷弱勢・心動與行動','多元生活・尊重自然','尊重多元族群・生離死別'];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const svg=(body,box='0 0 100 56')=>'<svg viewBox="'+box+'" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+body+'</svg>';
-$('gradeCards').innerHTML=cn.map((n,i)=>'<a class="grade-card c'+(i+1)+'" href="#grade/'+(i+1)+'"><strong>'+n+'年級</strong><small>'+themes[i]+'</small>'+ '<img class="grade-art" src="assets/grades/grade-'+(i+1)+'.svg" alt="" width="100" height="56">' +'</a>').join('');
+$('gradeCards').innerHTML=cn.map((n,i)=>'<a class="grade-card c'+(i+1)+'" href="#grade/'+(i+1)+'"><strong>'+n+'年級</strong><small>'+themes[i]+'</small>'+ '<img class="grade-art" src="assets/grades/grade-'+(i+1)+'.svg" alt="" width="140" height="88">' +'</a>').join('');
 const arts=[
  '<rect x="15" y="8" width="100" height="60" rx="3" fill="#f6e4be"/><path d="M30 37L63 15L96 37V64H30Z" fill="#d99669"/><path d="M22 38L63 9L104 38Z" fill="#b96655"/><rect x="56" y="43" width="15" height="21" fill="#f6e4be"/>',
  '<rect x="20" y="5" width="90" height="65" rx="3" fill="#fff9e8"/><path d="M29 20H100M29 29H100M29 38H100M29 47H100M29 56H85" stroke="#b0c8d1" stroke-width="2"/><path d="M34 15Q43 6 50 16T66 15" fill="none" stroke="#397d89" stroke-width="3"/>',
