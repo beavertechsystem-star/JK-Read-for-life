@@ -24,3 +24,9 @@ Apps Script 使用部署者身分執行，存取範圍設為校網域。Session 
 網站的 `config.js` 設定 Apps Script 網頁應用程式的 /exec URL。GitHub Pages 可在 Settings → Pages → Source 選擇 GitHub Actions，使用 `.github/workflows/pages.yml`。工作流程只打包公開網頁檔案。
 
 更新 Apps Script 時，將 Code.gs、App.html、Config.gs 與 appsscript.json 更新至對應專案，建立新版本並更新既有網頁應用程式部署。請勿將私人設定檔或教材索引備份提交至 GitHub。
+
+## 首頁字型
+首頁使用自行託管的 Noto Sans TC 字型子集，授權文件位於 assets/NOTO-LICENSE.txt。未收錄的字元使用裝置上的繁體中文字型。
+
+## Google 授權
+教師入口由 Apps Script 處理。部署者須先授權專案所需的 Google 服務。請以校內帳號測試，並確認 Teachers 表的允許名單。Google 的 OAuth 提示由 Google 控制。
