@@ -9,7 +9,7 @@ const TABLES = {
 };
 function doGet(e) {
   const t=HtmlService.createTemplateFromFile('App');
-  t.initial=JSON.stringify({view:String((e.parameter||{}).view||'home'),book:String((e.parameter||{}).book||'')}).replace(/</g,'\\u003c');
+  t.initial=JSON.stringify({view:String((e.parameter||{}).view||'home'),book:String((e.parameter||{}).book||''),grade:String((e.parameter||{}).grade||'')}).replace(/</g,'\\u003c');
   return t.evaluate().setTitle('建功國小｜閱讀生命教師專區').addMetaTag('viewport','width=device-width, initial-scale=1');
 }
 function db_(){return SpreadsheetApp.openById(CONFIG.sheetId);}
