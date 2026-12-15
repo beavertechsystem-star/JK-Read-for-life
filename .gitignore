@@ -1,0 +1,6 @@
+backend/Config.gs
+private/
+.clasp.json
+.DS_Store
+*.xlsx
+*.log

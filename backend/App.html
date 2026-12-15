@@ -1,0 +1,114 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><base target="_top">
+<style>
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:#f6f8f5;color:#183d42;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Noto Sans TC","Microsoft JhengHei",sans-serif}header{background:white;border-bottom:1px solid #d9e6df;position:sticky;top:0;z-index:2}nav{max-width:1200px;margin:auto;display:flex;align-items:center;gap:12px;padding:12px 22px;flex-wrap:wrap}.brand{font-weight:800;font-size:21px;margin-right:auto;color:#07575b}.pill,button{border:1px solid #b8d3ca;border-radius:10px;background:white;color:#07575b;padding:9px 15px;font:inherit;cursor:pointer;text-decoration:none;display:inline-block}button:hover,.pill:hover{background:#e1f1e9}.primary{background:#08756d;color:white;border-color:#08756d}.primary:hover{background:#07575b;color:white}main{max-width:1200px;margin:auto;padding:26px 22px 60px}h1,h2,h3{line-height:1.3;color:#07575b}h1{font-size:32px}h2{font-size:25px}.muted,small{color:#536b70}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}.card,section.panel{background:white;border:1px solid #dce6e1;border-radius:16px;padding:18px;box-shadow:0 3px 12px #143b2c0a}.card h3{margin:0 0 8px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.tag{background:#e1f1e9;padding:3px 10px;border-radius:20px;font-size:13px;color:#07575b}.list{display:grid;gap:10px}.item{padding:12px 0;border-bottom:1px solid #e2eae5}.item:last-child{border:0}input,select,textarea{font:inherit;border:1px solid #b7ccc4;border-radius:8px;padding:9px 11px;background:white;color:#183d42;max-width:100%}label{display:grid;gap:4px;margin:10px 0}textarea{min-height:80px}dialog{border:1px solid #bed1c7;border-radius:18px;max-width:min(540px,94vw);width:100%;color:#183d42;padding:22px}dialog::backdrop{background:#132d3670}.thumb{width:100%;height:150px;object-fit:cover;border-radius:10px}.placeholder{height:110px;background:#e5f1e9;display:grid;place-items:center;border-radius:10px;font-size:32px}.error{color:#9b2924;background:#fff0ec;padding:12px;border-radius:9px}.notice{padding:12px;background:#e7f3ed;border-radius:9px}.spacer{margin-top:24px}a{color:#07575b}button:disabled{opacity:.6;cursor:wait}.status{font-size:14px;white-space:pre-wrap}
+</style></head><body>
+<header><nav id="teacherNav" hidden><span class="brand">建功國小｜教師專區</span><button data-view="home">教材</button><button data-view="gallery">作品展示大廳</button><button data-view="upload" class="primary">上傳作品</button><button data-view="mine">我的投稿</button><button id="adminNav" data-view="admin" hidden>管理後台</button></nav></header>
+<main id="main"><p>正在驗證教師帳號…</p></main><dialog id="modal"></dialog>
+<script>
+const INITIAL=<?!= initial ?>;
+const main=document.getElementById('main'),modal=document.getElementById('modal');
+let state=null, view=INITIAL.view||'home', selected=INITIAL.book||'', grade='', query='', filterYear='';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const el=id=>document.getElementById(id);
+function call(name,...args){return new Promise((resolve,reject)=>google.script.run.withSuccessHandler(resolve).withFailureHandler(e=>reject(Error(e.message||String(e))))[name](...args))}
+function alertMsg(msg){const n=el('message');if(n){n.textContent=msg;n.hidden=false}else alert(msg)}
+async function refresh(){state=await call('bootstrap');el('teacherNav').hidden=false;el('adminNav').hidden=state.user.role!=='admin';render()}
+function go(v,b=''){view=v;selected=b;query='';grade='';render();window.scrollTo(0,0)}
+function render(){
+ if(!state)return;
+ const user='<p class="muted">登入帳號　'+esc(state.user.name||state.user.email)+' · '+esc(state.user.email)+'</p><div id="message" class="notice status" hidden></div>';
+ if(view==='book'&&selected){bookPage(user);return}
+ if(view==='gallery'||view==='mine'){galleryPage(user,view==='mine');return}
+ if(view==='upload'){uploadPage(user);return}
+ if(view==='admin'&&state.user.role==='admin'){adminPage(user);return}
+ view='home';
+ main.innerHTML='<h1>閱讀生命教材</h1>'+user+'<div class="row spacer"><select id="grade"><option value="">全部年級</option>'+[1,2,3,4,5,6].map(g=>'<option '+(String(g)===grade?'selected':'')+' value="'+g+'">'+g+' 年級</option>').join('')+'</select><input id="search" placeholder="搜尋書名" value="'+esc(query)+'"></div><div id="books" class="grid spacer"></div>';
+ el('grade').onchange=e=>{grade=e.target.value;drawBooks()};el('search').oninput=e=>{query=e.target.value;drawBooks()};drawBooks();
+}
+function drawBooks(){const list=state.books.filter(b=>(!grade||b.grade===grade)&&b.title.includes(query));el('books').innerHTML=list.map(b=>'<article class="card"><span class="tag">'+esc(b.grade)+' 年級</span><h3 class="spacer">'+esc(b.title)+'</h3><p class="muted">'+esc(b.theme)+'</p><button data-book="'+esc(b.id)+'">查看教材 →</button></article>').join('')||'<p>找不到符合的書目。</p>'}
+function bookPage(user){
+ const b=state.books.find(x=>x.id===selected);if(!b){go('home');return}
+ const mats=state.materials.filter(m=>m.bookId===b.id);
+ main.innerHTML='<button data-view="home">← 返回教材</button><h1>'+esc(b.title)+'</h1>'+user+'<p><span class="tag">'+esc(b.grade)+' 年級</span>　'+esc(b.theme)+'</p><section class="panel"><h2>教學資源</h2>'+ (mats.map(m=>'<div class="item row"><span class="tag">'+esc(m.type)+'</span><span style="flex:1">'+esc(m.name)+'</span><a class="pill" target="_blank" rel="noopener" href="'+esc(m.url)+'">開啟教材 ↗</a>'+(state.user.role==='admin'?'<button data-archive="'+esc(m.id)+'">停用</button>':'')+'</div>').join('')||'<p>目前尚無教材。</p>')+'</section><p><button class="primary" data-upload-book="'+esc(b.id)+'">上傳此書作品</button></p>';
+}
+function galleryPage(user,mine){
+ let items=state.submissions.filter(s=>mine?s.teacher===state.user.email:s.status==='approved');
+ if(grade)items=items.filter(s=>s.grade===grade);if(filterYear)items=items.filter(s=>s.year===filterYear);
+ const years=[...new Set(state.submissions.map(s=>s.year))].sort().reverse();
+ main.innerHTML='<h1>'+(mine?'我的投稿':'作品展示大廳')+'</h1>'+user+'<div class="row spacer"><select id="gg"><option value="">全部年級</option>'+[1,2,3,4,5,6].map(g=>'<option value="'+g+'" '+(grade===String(g)?'selected':'')+'>'+g+' 年級</option>').join('')+'</select><select id="gy"><option value="">全部學年度</option>'+years.map(y=>'<option '+(filterYear===y?'selected':'')+'>'+esc(y)+'</option>').join('')+'</select></div><div class="grid spacer">'+(items.map(s=>'<article class="card">'+(s.preview?'<img class="thumb" alt="作品預覽" src="'+esc(s.preview)+'">':'<div class="placeholder">▤ PDF</div>')+'<h3 class="spacer">'+esc(s.title)+'</h3><p>'+esc(bookName(s.bookId))+' · '+esc(s.year)+' 學年度 · '+esc(s.class)+' 班</p><span class="tag">'+esc(statusName(s.status))+'</span><p><a target="_blank" rel="noopener" href="'+esc(s.url)+'">開啟 PDF ↗</a></p>'+(mine&&s.status!=='withdrawn'?'<button data-withdraw="'+esc(s.id)+'">撤回投稿</button>':'')+'</article>').join('')||'<p class="notice">目前沒有符合條件的作品。</p>')+'</div>';
+ el('gg').onchange=e=>{grade=e.target.value;galleryPage(user,mine)};el('gy').onchange=e=>{filterYear=e.target.value;galleryPage(user,mine)};
+}
+function bookName(id){return state.books.find(b=>b.id===id)?.title||id}
+function statusName(s){return ({pending:'待審核',approved:'已展示',returned:'退回修改',withdrawn:'已撤回'})[s]||s}
+function bookOptions(sel=''){return state.books.map(b=>'<option value="'+esc(b.id)+'" '+(b.id===sel?'selected':'')+'>'+esc(b.grade)+' 年級｜'+esc(b.title)+'</option>').join('')}
+function uploadPage(user){
+ main.innerHTML='<h1>上傳學生作品</h1>'+user+'<section class="panel"><p class="notice">可選一份 PDF，或多張 JPG／PNG。圖片將合併成 PDF，送出後由管理者審核。指定雲端資料夾目前開放校網域讀取，請先移除姓名、臉部等個資並確認校內使用授權。</p><form id="uploadForm"><label>學年度<input name="year" required value="'+esc(state.year)+'" pattern="[0-9]{3}"></label><label>書目<select name="bookId">'+bookOptions(selected)+'</select></label><label>班級（例如 401）<input name="class" required pattern="[1-6][0-9]{2}" maxlength="3"></label><label>作品名稱<input name="title" required maxlength="80"></label><label>作品檔案（上限 '+state.limitMB+' MB）<input type="file" name="files" accept="application/pdf,image/jpeg,image/png" multiple required></label><label>作品說明<textarea name="notes" maxlength="500"></textarea></label><label style="display:flex;align-items:center"><input type="checkbox" name="consent" required> 我已確認作品可供校內教學展示，並檢查個人資料。</label><button class="primary" type="submit">送出作品</button><p id="uploadStatus" class="status"></p></form></section>';
+ el('uploadForm').onsubmit=async e=>{
+  e.preventDefault();const f=e.target,btn=f.querySelector('button'),msg=el('uploadStatus');btn.disabled=true;msg.textContent='正在準備 PDF…';
+  try{
+   const fd=new FormData(f),files=[...f.elements.files.files];const result=await makePdf(files,state.limitMB*1024*1024);
+   msg.textContent='正在上傳…';
+   await call('uploadSubmission',{year:fd.get('year'),bookId:fd.get('bookId'),class:fd.get('class'),title:fd.get('title'),notes:fd.get('notes'),consent:fd.get('consent')==='on',...result});
+   await refresh();go('mine');alertMsg('投稿完成，等待審核。');
+  }catch(err){msg.textContent=err.message;btn.disabled=false}
+ };
+}
+async function makePdf(files,limit){
+ if(!files.length||files.length>12)throw Error('請選擇 1 至 12 個檔案。');
+ if(files.reduce((n,f)=>n+f.size,0)>limit)throw Error('原始檔案總大小超過限制。');
+ if(files.length===1&&files[0].type==='application/pdf'){const bytes=new Uint8Array(await files[0].arrayBuffer());return {pdf:base64(bytes),preview:''}}
+ if(files.some(f=>!['image/jpeg','image/png'].includes(f.type)))throw Error('請上傳一份 PDF 或全部為圖片。');
+ const pics=[];let preview='';
+ for(const f of files){
+  const bmp=await createImageBitmap(f),scale=Math.min(1,1800/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(bmp.width*scale));c.height=Math.max(1,Math.round(bmp.height*scale));const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(bmp,0,0,c.width,c.height);bmp.close();
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));pics.push({w:c.width,h:c.height,bytes:new Uint8Array(await blob.arrayBuffer())});
+  if(!preview){const t=document.createElement('canvas');const q=Math.min(1,220/c.width,140/c.height);t.width=Math.max(1,Math.round(c.width*q));t.height=Math.max(1,Math.round(c.height*q));t.getContext('2d').drawImage(c,0,0,t.width,t.height);const data=t.toDataURL('image/jpeg',.55);if(data.length<=30000)preview=data}
+ }
+ const chunks=[],offsets=[0];let pos=0;const enc=new TextEncoder();
+ const put=x=>{const b=typeof x==='string'?enc.encode(x):x;chunks.push(b);pos+=b.length};
+ const obj=(id,body)=>{offsets[id]=pos;put(id+' 0 obj\n'+body+'\nendobj\n')};
+ put('%PDF-1.4\n');obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+ obj(2,'<< /Type /Pages /Count '+pics.length+' /Kids ['+pics.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>');
+ pics.forEach((p,i)=>{
+  const id=3+i*3, w=595, h=Math.round(w*p.h/p.w), pageH=Math.min(1440,Math.max(200,h)), drawW=Math.min(w,Math.round(pageH*p.w/p.h)), drawH=Math.round(drawW*p.h/p.w);
+  obj(id,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+w+' '+pageH+'] /Resources << /XObject << /Im '+(id+1)+' 0 R >> >> /Contents '+(id+2)+' 0 R >>');
+  offsets[id+1]=pos;put((id+1)+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+p.w+' /Height '+p.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+p.bytes.length+' >>\nstream\n');put(p.bytes);put('\nendstream\nendobj\n');
+  const cmd='q '+drawW+' 0 0 '+drawH+' '+Math.round((w-drawW)/2)+' 0 cm /Im Do Q';obj(id+2,'<< /Length '+enc.encode(cmd).length+' >>\nstream\n'+cmd+'\nendstream');
+ });
+ const xref=pos,count=3+pics.length*3;put('xref\n0 '+count+'\n0000000000 65535 f \n');for(let i=1;i<count;i++)put(String(offsets[i]).padStart(10,'0')+' 00000 n \n');
+ put('trailer\n<< /Size '+count+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF');
+ if(pos>limit)throw Error('轉換後的 PDF 超過大小限制。');
+ const all=new Uint8Array(pos);let n=0;for(const c of chunks){all.set(c,n);n+=c.length}return {pdf:base64(all),preview};
+}
+function base64(b){let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(s)}
+function adminPage(user){
+ const pending=state.submissions.filter(s=>s.status==='pending');
+ main.innerHTML='<h1>管理後台</h1>'+user+'<div class="grid"><section class="panel"><h2>書目與教材</h2><p>'+state.books.length+' 本書 · '+state.materials.length+' 份教材</p><div class="row"><button data-edit="book">新增書目</button><button data-edit="material">新增教材連結</button></div><div class="list spacer">'+state.adminBooks.map(b=>'<div class="item row"><span style="flex:1">'+esc(b.grade)+' 年級｜'+esc(b.title)+' · '+(b.status==='active'?'使用中':'停用')+'</span><button data-edit-book="'+esc(b.id)+'">編輯</button><button data-book="'+esc(b.id)+'">教材</button></div>').join('')+'</div></section><section class="panel"><h2>作品審核</h2>'+(pending.map(s=>'<div class="item"><strong>'+esc(s.title)+'</strong><br>'+esc(s.class)+' 班 · '+esc(bookName(s.bookId))+'<div class="row"><a href="'+esc(s.url)+'" target="_blank" rel="noopener">檢視 PDF</a><button data-review="'+esc(s.id)+'" data-status="approved">通過</button><button data-review="'+esc(s.id)+'" data-status="returned">退回</button></div></div>').join('')||'<p>目前沒有待審核作品。</p>')+'</section><section class="panel"><h2>教師權限</h2><button data-edit="teacher">新增或更新帳號</button>'+state.teachers.map(t=>'<div class="item">'+esc(t.name)+' · '+esc(t.role)+' · '+esc(t.status)+'<br><small>'+esc(t.email)+'</small></div>').join('')+'</section></div>';
+}
+function editForm(type,id=''){
+ let html='', fn='',preset={};
+ if(type==='book'){preset=state.adminBooks.find(b=>b.id===id)||{};fn='saveBook';html='<label>書名<input name="title" required value="'+esc(preset.title||'')+'"></label><label>年級<select name="grade">'+[1,2,3,4,5,6].map(g=>'<option '+(String(g)===String(preset.grade)?'selected':'')+'>'+g+'</option>').join('')+'</select></label><label>主題<input name="theme" value="'+esc(preset.theme||'')+'"></label><label>狀態<select name="status"><option value="active">使用中</option><option value="inactive">停用</option></select></label>'}
+ if(type==='material'){fn='addMaterial';html='<label>書目<select name="bookId">'+bookOptions(id)+'</select></label><label>教材名稱<input name="name" required></label><label>類型<select name="type">'+['教案','簡報','學習單','參考答案','影片','延伸資料'].map(x=>'<option>'+x+'</option>').join('')+'</select></label><label>Drive 檔案連結或 ID<input name="fileId" required></label>'}
+ if(type==='teacher'){fn='saveTeacher';html='<label>校內電子郵件<input name="email" type="email" required></label><label>姓名<input name="name" required></label><label>角色<select name="role"><option value="teacher">教師</option><option value="admin">管理者</option></select></label><label>狀態<select name="status"><option value="active">啟用</option><option value="inactive">停用</option></select></label>'}
+ modal.innerHTML='<form id="editForm"><h2>'+({book:'書目資料',material:'新增教材',teacher:'教師權限'})[type]+'</h2>'+html+'<div class="row"><button class="primary" type="submit">儲存</button><button type="button" id="closeModal">取消</button></div><p id="editError" class="status"></p></form>';
+ if(type==='book'&&preset.status)modal.querySelector('[name=status]').value=preset.status;
+ modal.showModal();el('closeModal').onclick=()=>modal.close();
+ el('editForm').onsubmit=async e=>{e.preventDefault();const p=Object.fromEntries(new FormData(e.target));if(id&&type==='book')p.id=id;try{await call(fn,p);modal.close();await refresh();alertMsg('已儲存。')}catch(err){el('editError').textContent=err.message}};
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const d=b.dataset;
+ if(d.view){filterYear='';go(d.view)}
+ if(d.book)go('book',d.book);
+ if(d.uploadBook)go('upload',d.uploadBook);
+ if(d.edit)editForm(d.edit);
+ if(d.editBook)editForm('book',d.editBook);
+ try{
+  if(d.archive&&confirm('確定停用此教材索引？原始檔案會保留。')){await call('archiveMaterial',d.archive);await refresh();alertMsg('教材索引已停用。')}
+  if(d.withdraw&&confirm('確定撤回此投稿？')){await call('withdrawSubmission',d.withdraw);await refresh();alertMsg('已撤回。')}
+  if(d.review){await call('reviewSubmission',d.review,d.status);await refresh();alertMsg('審核狀態已更新。')}
+ }catch(err){alertMsg(err.message)}
+});
+refresh().catch(err=>{main.innerHTML='<h1>教師專區</h1><p class="error">'+esc(err.message)+'</p><p>請確認目前使用校內教師帳號，並洽教務處開通權限。</p><button onclick="location.reload()">重新整理</button>'});
+</script></body></html>

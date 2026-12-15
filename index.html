@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07575b"><title>建功國小｜閱讀生命</title><link rel="stylesheet" href="styles.css"></head>
+<body>
+<header><div class="nav wrap"><a class="brand" href="#home"><img src="assets/school-logo.png" alt="建功國小校徽"><span>建功國小</span></a><nav aria-label="主選單"><a href="#grades">教學資源</a><a href="#gallery">作品展示大廳</a><button class="primary" id="login">教師登入</button></nav></div></header>
+<main id="home">
+<section class="hero"><img class="hero-art" src="assets/reading-hero.jpg" alt="BIKO 坐著閱讀，背景為山水與校園"><div class="hero-fade"></div><div class="wrap hero-content"><h1>閱讀生命</h1><p>校本課程教學資源與學習成果</p><a class="primary" href="#grades">依年級找教材 <span aria-hidden="true">›</span></a></div></section>
+<div class="wrap content">
+<section id="grades"><div class="section-title"><span class="symbol" aria-hidden="true">▤</span><h2>選擇年級</h2></div><div class="grades" id="gradeCards"></div></section>
+<section id="galleryIntro"><div class="section-title"><span class="symbol" aria-hidden="true">✿</span><h2>作品展示大廳</h2><span class="subtitle">欣賞各年級的閱讀生命作品</span><a class="outline" href="#gallery">進入展示大廳 ›</a></div><div class="gallery-types" id="galleryTypes"></div><p class="caption">作品類型示意 · 校內作品由授權教師登入後瀏覽</p></section>
+<section id="latest"><div class="section-title"><span class="symbol" aria-hidden="true">▥</span><h2>教學資源</h2></div><p class="muted">選擇年級查看書目，登入教師專區即可開啟教案、簡報與學習單。</p><a class="outline" href="#grades">查找教材 ›</a></section>
+</div></main>
+<main id="sub" class="wrap sub" hidden></main>
+<footer><div class="wrap">建功國小 · 閱讀生命校本課程</div></footer>
+<dialog id="notice"><h2>教師專區</h2><p id="noticeText"></p><button class="primary" id="closeNotice">知道了</button></dialog>
+<script src="config.js"></script><script src="catalog.js"></script><script src="app.js"></script></body></html>
