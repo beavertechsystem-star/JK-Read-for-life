@@ -12,5 +12,5 @@
 .hero p,nav a,.primary,.outline,.grade-card small,.brand{font-weight:500}
 @media(max-width:560px){.hero h1{font-size:43px;margin-bottom:5px}.grade-card strong{font-size:25px}}
 
-.grade-card .grade-art{display:block;width:120px;height:75px;max-width:100%;object-fit:contain}.grade-card{gap:3px;min-height:166px}
-@media(max-width:850px){.grade-card{min-height:150px}.grade-card .grade-art{width:106px;height:66px}}
+.grade-card .grade-art{display:block;width:100px;height:58px;max-width:100%;object-fit:contain}.grade-card{gap:3px;min-height:150px}
+@media(max-width:850px){.grade-card{min-height:150px}.grade-card .grade-art{width:94px;height:54px}}
