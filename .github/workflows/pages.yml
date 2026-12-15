@@ -24,6 +24,7 @@ jobs:
           mkdir -p _site/assets
           cp index.html styles.css app.js catalog.js config.js _site/
           cp assets/school-logo.png assets/reading-hero.jpg assets/noto-sans-tc-ui.woff2 assets/NOTO-LICENSE.txt assets/wenkai-tc-headings.woff2 assets/WENKAI-LICENSE.txt _site/assets/
+          cp -R assets/grades _site/assets/
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
