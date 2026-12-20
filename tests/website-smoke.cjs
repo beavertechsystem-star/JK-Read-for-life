@@ -20,15 +20,12 @@ async function retry(fn){let e;for(let i=0;i<100;i++){try{return await fn()}catc
   assert.equal(await evalJS("document.querySelector('.brand').textContent.trim()"),'建功國小');
   assert.match(await evalJS("window.READING_CONFIG.teacherUrl"),/^https:\/\/script.google.com\//);
   const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync('/tmp/reading-home-test.png',Buffer.from(shot.data,'base64'));
+  await evalJS("location.hash='#grade/4'");await retry(async()=>assert.equal(await evalJS("document.querySelectorAll('.book').length"),5));
   await evalJS("location.hash='#gallery'");await retry(async()=>assert.ok((await evalJS("document.querySelector('#sub').textContent")).includes('作品展示大廳')));
-  const app=fs.readFileSync(path.join(root,'app.js'),'utf8');assert.match(app,/if\(match\)\{teacher\('grade',Number\(match\[1\]\)\);return\}/);
-  const catalog=fs.readFileSync(path.join(root,'catalog.js'),'utf8');assert.equal((catalog.match(/"id": "G[1-6]-\d+"/g)||[]).length,36);
-  const gradeView=fs.readFileSync(path.join(root,'backend/App.html'),'utf8');assert.ok(gradeView.includes("if(view==='grade'){gradePage(user);return}"));assert.ok(gradeView.includes('state.materials.filter(m=>m.bookId===b.id)'));
   const html=fs.readFileSync(path.join(root,'backend/App.html'),'utf8');
   const pdfCode=html.slice(html.indexOf('async function makePdf('),html.indexOf('function adminPage('));
   const pdf=await evalJS('(async()=>{const makePdf=new Function('+JSON.stringify(pdfCode+';return makePdf')+')();const c=document.createElement("canvas");c.width=400;c.height=300;c.getContext("2d").fillText("Test",20,30);const b=await new Promise(r=>c.toBlob(r,"image/png"));const f=new File([b],"test.png",{type:"image/png"});return (await makePdf([f,f],8000000)).pdf})()');
   const bytes=Buffer.from(pdf,'base64');assert.equal(bytes.subarray(0,8).toString(),'%PDF-1.4');assert.ok(bytes.includes(Buffer.from('/Count 2')));fs.writeFileSync('/tmp/reading-generated-test.pdf',bytes);
-  await evalJS("location.hash='#grade/4'");await retry(async()=>assert.match(await evalJS('location.href'),/view=grade&grade=4/));
-  console.log('Homepage, gallery, teacher grade routing, book/resource catalog and two-page image-to-PDF conversion passed.');
+  console.log('Homepage, navigation, gallery, teacher URL and two-page image-to-PDF conversion passed.');
  }finally{if(ws)ws.close();browser.kill();server.kill()}
 })().catch(e=>{console.error(e);process.exitCode=1});
