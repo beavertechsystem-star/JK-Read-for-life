@@ -2,7 +2,7 @@
   "timeZone": "Asia/Taipei",
   "runtimeVersion": "V8",
   "exceptionLogging": "STACKDRIVER",
-  "webapp": {"executeAs":"USER_DEPLOYING","access":"DOMAIN"},
+  "webapp": {"executeAs":"USER_DEPLOYING","access":"ANYONE"},
   "oauthScopes": [
     "https://www.googleapis.com/auth/spreadsheets",
     "https://www.googleapis.com/auth/drive",

@@ -8,6 +8,8 @@ const TABLES = {
   Settings:['key','value']
 };
 function doGet(e) {
+  const params=e.parameter||{};
+  if(params.action==='pageView')return pageViewResponse_(params.callback);
   const t=HtmlService.createTemplateFromFile('App');
   t.initial=JSON.stringify({view:String((e.parameter||{}).view||'home'),book:String((e.parameter||{}).book||'')}).replace(/</g,'\\u003c');
   return t.evaluate().setTitle('建功國小｜閱讀生命教師專區').addMetaTag('viewport','width=device-width, initial-scale=1');
@@ -131,4 +133,17 @@ function saveTeacher(p){
   const lock=LockService.getScriptLock();lock.waitLock(30000);
   try{if(rows_('Teachers').some(t=>t.email===email))update_('Teachers','email',email,obj);else append_('Teachers',obj);audit_(u,'teacher',email,p.role+'/'+p.status);}finally{lock.releaseLock();}
   return true;
+}
+
+function pageViewResponse_(callback){
+  if(callback!=='readingLifeCount')return ContentService.createTextOutput('/* invalid callback */').setMimeType(ContentService.MimeType.JAVASCRIPT);
+  const lock=LockService.getScriptLock();
+  lock.waitLock(10000);
+  let count;
+  try{
+    const props=PropertiesService.getScriptProperties();
+    count=(Number(props.getProperty('publicPageViews'))||0)+1;
+    props.setProperty('publicPageViews',String(count));
+  }finally{lock.releaseLock();}
+  return ContentService.createTextOutput('readingLifeCount('+JSON.stringify({count})+');').setMimeType(ContentService.MimeType.JAVASCRIPT);
 }

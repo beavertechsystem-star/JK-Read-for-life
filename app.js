@@ -31,3 +31,20 @@ function renderGrade(g){
  input.addEventListener('input',draw);draw();
 }
 window.addEventListener('hashchange',route);route();
+
+(function loadPageViews(){
+ const output=$('pageViews'), endpoint=window.READING_CONFIG?.counterUrl;
+ if(!output||!endpoint)return;
+ window.readingLifeCount=data=>{
+  const value=Number(data?.count);
+  if(Number.isFinite(value)&&value>=0)output.textContent=value.toLocaleString('en-US');
+ };
+ const request=document.createElement('script');
+ const url=new URL(endpoint);
+ url.searchParams.set('action','pageView');
+ url.searchParams.set('callback','readingLifeCount');
+ url.searchParams.set('_',String(Date.now()));
+ request.src=url.toString();
+ request.onerror=()=>{output.textContent='—'};
+ document.body.appendChild(request);
+})();
