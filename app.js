@@ -16,8 +16,16 @@ function route(){
  const home=!match&&!book&&hash!=='gallery';$('home').hidden=!home;$('sub').hidden=home;
  if(home){if(hash&&$(hash))requestAnimationFrame(()=>$(hash).scrollIntoView());else window.scrollTo(0,0);return}
  window.scrollTo(0,0);const sub=$('sub');
- if(match){teacher('grade',Number(match[1]));return}
- if(book){const b=window.READING_BOOKS.find(x=>x.id===book[1]);if(!b){location.hash='grades';return}sub.innerHTML='<a class="outline" href="#grade/'+b.grade+'">← 返回年級</a><h1>'+esc(b.title)+'</h1><p>'+cn[b.grade-1]+'年級 · '+themes[b.grade-1]+'</p><button class="primary" id="openBook">登入查看教學資源 ›</button>';$('openBook').onclick=()=>teacher('book',b.id);return}
+ if(match){renderGrade(Number(match[1]));return}
+ if(book){const b=window.READING_BOOKS.find(x=>x.id===book[1]);if(!b){location.hash='grades';return}location.hash='grade/'+b.grade;return}sub.innerHTML='<a class="outline" href="#grade/'+b.grade+'">← 返回年級</a><h1>'+esc(b.title)+'</h1><p>'+cn[b.grade-1]+'年級 · '+themes[b.grade-1]+'</p><button class="primary" id="openBook">登入查看教學資源 ›</button>';$('openBook').onclick=()=>teacher('book',b.id);return}
  sub.innerHTML='<a class="outline" href="#home">← 返回首頁</a><h1>作品展示大廳</h1><p>依年級、學年度與書目欣賞閱讀生命作品。</p><p class="muted">校內作品僅供授權教師瀏覽。</p><button class="primary" id="openGallery">登入瀏覽作品 ›</button>';$('openGallery').onclick=()=>teacher('gallery');
+}
+function renderGrade(g){
+ const books=window.READING_BOOKS.filter(b=>b.grade===g);
+ sub.innerHTML='<a class="outline" href="#grades">← 返回年級</a><h1>'+cn[g-1]+'年級閱讀生命</h1><p class="grade-theme">'+themes[g-1]+' · '+books.length+' 本書 · '+books.reduce((n,b)=>n+b.materials.length,0)+' 份教材</p><label class="public-search"><span class="sr-only">搜尋書名</span><input id="bookSearch" type="search" placeholder="搜尋書名" autocomplete="off"></label><div id="publicBooks" class="public-book-grid"></div>';
+ const container=$('publicBooks'),input=$('bookSearch');
+ function draw(){const q=input.value.trim().toLocaleLowerCase();const list=books.filter(b=>!q||b.title.toLocaleLowerCase().includes(q));
+ container.innerHTML=list.map(b=>'<article class="public-book-card"><div class="public-book-main">'+(b.coverId?'<img class="public-cover" loading="lazy" alt="《'+esc(b.title)+'》書籍封面" src="https://drive.google.com/thumbnail?id='+encodeURIComponent(b.coverId)+'&sz=w400">':'<div class="public-cover placeholder-cover"><span>閱讀生命</span><strong>'+esc(b.title)+'</strong><small>封面待補</small></div>')+'<div class="public-book-info"><span class="grade-chip">'+g+' 年級</span><h2>'+esc(b.title)+'</h2><p>'+b.materials.length+' 份可下載教材</p></div></div><div class="public-materials">'+(b.materials.length?b.materials.map(m=>'<a class="public-material-row" href="'+esc(m.url)+'" target="_blank" rel="noopener noreferrer"><span class="material-kind">'+esc(m.type)+'</span><span class="material-title">'+esc(m.name)+'</span><span class="material-open">檢視／下載 ↗</span></a>').join(''):'<p class="public-empty">教材整理中</p>')+'</div></article>').join('')||'<p class="public-empty">沒有符合的書名。</p>'}
+ input.addEventListener('input',draw);draw();
 }
 window.addEventListener('hashchange',route);route();
