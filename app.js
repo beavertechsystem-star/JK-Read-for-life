@@ -13,12 +13,14 @@ function teacher(view='home',id=''){
 $('login').onclick=()=>teacher();$('closeNotice').onclick=()=>$('notice').close();
 function route(){
  const hash=location.hash.slice(1), match=hash.match(/^grade\/([1-6])$/), book=hash.match(/^book\/(G[1-6]-\d+)$/);
- const home=!match&&!book&&hash!=='gallery';$('home').hidden=!home;$('sub').hidden=home;
+ const home=!match&&!book&&hash!=='gallery';
+ $('home').hidden=!home;$('sub').hidden=home;
  if(home){if(hash&&$(hash))requestAnimationFrame(()=>$(hash).scrollIntoView());else window.scrollTo(0,0);return}
  window.scrollTo(0,0);const sub=$('sub');
  if(match){renderGrade(Number(match[1]));return}
- if(book){const b=window.READING_BOOKS.find(x=>x.id===book[1]);if(!b){location.hash='grades';return}location.hash='grade/'+b.grade;return}sub.innerHTML='<a class="outline" href="#grade/'+b.grade+'">← 返回年級</a><h1>'+esc(b.title)+'</h1><p>'+cn[b.grade-1]+'年級 · '+themes[b.grade-1]+'</p><button class="primary" id="openBook">登入查看教學資源 ›</button>';$('openBook').onclick=()=>teacher('book',b.id);return}
- sub.innerHTML='<a class="outline" href="#home">← 返回首頁</a><h1>作品展示大廳</h1><p>依年級、學年度與書目欣賞閱讀生命作品。</p><p class="muted">校內作品僅供授權教師瀏覽。</p><button class="primary" id="openGallery">登入瀏覽作品 ›</button>';$('openGallery').onclick=()=>teacher('gallery');
+ if(book){const b=window.READING_BOOKS.find(x=>x.id===book[1]);if(!b){location.hash='grades';return}location.hash='grade/'+b.grade;return}
+ sub.innerHTML='<a class="outline" href="#home">← 返回首頁</a><h1>作品展示大廳</h1><p>依年級、學年度與書目欣賞閱讀生命作品。</p><p class="muted">校內作品僅供授權教師瀏覽。</p><button class="primary" id="openGallery">登入瀏覽作品 ›</button>';
+ $('openGallery').onclick=()=>teacher('gallery');
 }
 function renderGrade(g){
  const books=window.READING_BOOKS.filter(b=>b.grade===g);
